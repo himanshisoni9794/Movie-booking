@@ -3,7 +3,7 @@ from pathlib import Path
 BASE_DIR=Path(__file__).resolve().parent.parent
 SECRET_KEY=os.getenv("DJANGO_SECRET_KEY","dev-only-change-me")
 DEBUG=os.getenv("DEBUG","1")=="1"
-ALLOWED_HOSTS=os.getenv("ALLOWED_HOSTS","localhost,127.0.0.1").split(",")
+ALLOWED_HOSTS = ["movie-booking-1u9t.vercel.app", ".vercel.app", "localhost", "127.0.0.1"]
 INSTALLED_APPS=[
  "django.contrib.admin","django.contrib.auth","django.contrib.contenttypes",
  "django.contrib.sessions","django.contrib.messages","django.contrib.staticfiles",
