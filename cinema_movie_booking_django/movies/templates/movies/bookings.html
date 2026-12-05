@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+
+<style>
+    .booking-card {
+        background: #1c1c1c;
+        border: 1px solid #444;
+        padding: 20px;
+        margin: 15px 0;
+        border-radius: 10px;
+    }
+
+    .booking-card h3 {
+        color: #e50914;
+    }
+
+    .booking-card p {
+        color: white;
+    }
+
+    .booking-card a,
+    .pagination a {
+        color: #e50914;
+        text-decoration: none;
+        margin-right: 12px;
+    }
+
+    .pagination {
+        margin: 25px 0;
+        text-align: center;
+    }
+</style>
+
+<h1>My Bookings</h1>
+
+{% for b in bookings %}
+
+<div class="booking-card">
+
+    <h3>{{ b.show.movie.title }}</h3>
+
+    <p>Booking ID: {{ b.booking_id }}</p>
+
+    <p>Status: {{ b.status }}</p>
+
+    <p>Amount: ₹{{ b.amount }}</p>
+
+    <p>Date: {{ b.show.starts_at }}</p>
+
+    {% if b.status == "CONFIRMED" %}
+        <a href="{% url 'booking_ticket' b.booking_id %}">
+            View Ticket
+        </a>
+    {% endif %}
+
+</div>
+
+{% empty %}
+
+<p>No bookings yet.</p>
+
+{% endfor %}
+
+{% if bookings.has_other_pages %}
+
+<div class="pagination">
+
+    {% if bookings.has_previous %}
+        <a href="?page={{ bookings.previous_page_number }}">Previous</a>
+    {% endif %}
+
+    Page {{ bookings.number }} of {{ bookings.paginator.num_pages }}
+
+    {% if bookings.has_next %}
+        <a href="?page={{ bookings.next_page_number }}">Next</a>
+    {% endif %}
+
+</div>
+
+{% endif %}
+
+{% endblock %}

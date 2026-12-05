@@ -1,0 +1,184 @@
+<!DOCTYPE html>  <html>  
+<head>  
+    <title>Demo Payment</title>  
+    <style>  
+     <style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: #000000;
+        color: white;
+        padding: 20px;
+        margin: 0;
+    }
+
+    .container {
+        max-width: 500px;
+        margin: 60px auto;
+        background: #1a1a1a;
+        color: white;
+        padding: 30px;
+        border-radius: 12px;
+        text-align: center;
+        border: 1px solid #333;
+        box-shadow: 0 5px 20px rgba(255,255,255,0.05);
+    }
+
+    h2, h3 {
+        color: white;
+    }
+
+    p {
+        color: #dddddd;
+    }
+
+    button {
+        background: #22a06b;
+        color: white;
+        padding: 14px 25px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    button:hover {
+        background: #188653;
+    }
+
+    button:disabled {
+        background: #555;
+        cursor: not-allowed;
+    }
+
+    #countdown {
+        font-size: 28px;
+        font-weight: bold;
+        color: #ff4d4d;
+    }
+
+    #message {
+        margin-top: 20px;
+        font-weight: bold;
+        color: white;
+    }
+</style>
+</style>
+
+</head>  <body>  <div class="container">  <h2>Payment</h2>  
+
+<p>Booking ID: {{ booking.booking_id }}</p>  
+
+<h3>Amount: ₹{{ booking.amount }}</h3>  
+
+<p>Complete payment within:</p>  
+
+<p id="countdown">02:00</p>  
+
+<p>Demo Payment Mode</p>  
+
+<form id="paymentForm"  
+      action="{% url 'demo_payment' booking.booking_id %}"  
+      method="POST">  
+
+    {% csrf_token %}  
+
+    <button type="submit" id="payButton">  
+        Pay Now  
+    </button>  
+
+</form>  
+
+<p id="message"></p>
+
+</div>  <script>  
+const form = document.getElementById("paymentForm");  
+const button = document.getElementById("payButton");  
+const message = document.getElementById("message");  
+const countdown = document.getElementById("countdown");  
+  
+const expiryTime = new Date(  
+    "{{ expires_at|date:'c' }}"  
+).getTime();  
+  
+let paymentStarted = false;  
+let expired = false;  
+  
+function updateCountdown() {  
+    const remaining = Math.max(  
+        0,  
+        Math.floor((expiryTime - Date.now()) / 1000)  
+    );  
+  
+    const minutes = Math.floor(remaining / 60);  
+    const seconds = remaining % 60;  
+  
+    countdown.textContent =  
+        String(minutes).padStart(2, "0") + ":" +  
+        String(seconds).padStart(2, "0");  
+  
+    if (remaining <= 0) {  
+        expired = true;  
+        button.disabled = true;  
+        message.textContent = "Reservation expired! Please book again.";  
+  
+        clearInterval(timer);  
+  
+        fetch("{% url 'seat_availability' show.id %}")  
+            .finally(() => {  
+                window.location.href = "{% url 'seat_selection' show.id %}";  
+            });  
+    }  
+}  
+  
+updateCountdown();  
+const timer = setInterval(updateCountdown, 1000);  
+  
+form.addEventListener("submit", async function(e) {  
+    e.preventDefault();  
+  
+    if (paymentStarted || expired || Date.now() >= expiryTime) {  
+        return;  
+    }  
+  
+    paymentStarted = true;  
+    button.disabled = true;  
+    button.innerText = "Processing...";  
+    message.innerText = "Please wait...";  
+  
+    try {  
+        const response = await fetch(form.action, {  
+            method: "POST",  
+            headers: {  
+                "X-CSRFToken": form.querySelector(  
+                    '[name="csrfmiddlewaretoken"]'  
+                ).value,  
+                "X-Requested-With": "XMLHttpRequest"  
+            }  
+        });  
+  
+        const data = await response.json();  
+  
+        if (!response.ok || !data.success) {  
+            throw new Error(data.error || "Payment failed.");  
+        }  
+  
+        button.innerText = "Payment Successful!";  
+        message.innerText = "Opening your ticket...";  
+  
+        window.location.replace(  
+            "{% url 'booking_ticket' booking.booking_id %}"  
+        );  
+  
+    } catch (error) {  
+        paymentStarted = false;  
+        button.disabled = false;  
+        button.innerText = "Pay Now";  
+        message.innerText = error.message;  
+    }  
+});  
+</script>  </body>  
+</html>

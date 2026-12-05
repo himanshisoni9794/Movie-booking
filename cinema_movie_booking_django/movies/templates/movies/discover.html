@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Discover Movies{% endblock %}
+
+{% block content %}
+
+<style>
+    .movie-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .movie-card {
+        width: 180px;
+        padding: 12px;
+        border: 1px solid #444;
+        border-radius: 10px;
+        background: #1c1c1c;
+    }
+
+    .movie-card h3 {
+        font-size: 17px;
+    }
+
+    .movie-card a, article a {
+        color: white;
+        text-decoration: none;
+    }
+
+    .movie-card img {
+        width: 150px;
+        height: 210px;
+        object-fit: cover;
+    }
+
+    .pagination {
+        margin: 20px 0;
+        display: flex;
+        gap: 15px;
+    }
+
+    .pagination a {
+        color: #e50914;
+    }
+
+    input, select, button {
+        padding: 9px;
+        margin: 5px;
+    }
+</style>
+
+<h1>Now Showing & Movies</h1>
+
+<h2>🔥 Trending Movies</h2>
+<div class="movie-list">
+    {% for m in trending %}
+    <div class="movie-card">
+        <a href="{% url 'movie_detail' m.slug %}">
+            {% if m.poster %}
+                <img src="{{ m.poster.url }}" alt="{{ m.title }}">
+            {% endif %}
+            <h3>{{ m.title }}</h3>
+        </a>
+        <p>{{ m.booking_count }} bookings</p>
+    </div>
+    {% empty %}
+    <p>No trending movies available.</p>
+    {% endfor %}
+</div>
+
+<hr>
+
+<h2>🆕 Recently Released Movies</h2>
+<div class="movie-list">
+    {% for m in recently_released %}
+    <div class="movie-card">
+        <a href="{% url 'movie_detail' m.slug %}">
+            {% if m.poster %}
+                <img src="{{ m.poster.url }}" alt="{{ m.title }}">
+            {% endif %}
+            <h3>{{ m.title }}</h3>
+        </a>
+    </div>
+    {% empty %}
+    <p>No recently released movies available.</p>
+    {% endfor %}
+</div>
+
+<hr>
+
+<h2>Search Movies</h2>
+
+<form method="get">
+    <input name="q" placeholder="Search title"
+           value="{{ request.GET.q }}">
+
+    <input name="city" placeholder="City"
+           value="{{ request.GET.city }}">
+
+    <select name="languages__id">
+        <option value="">All Languages</option>
+        {% for language in languages %}
+        <option value="{{ language.id }}"
+            {% if request.GET.languages__id == language.id|stringformat:"s" %}selected{% endif %}>
+            {{ language.name }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <select name="sort">
+        <option value="newest">Newest</option>
+        <option value="rating">Rating</option>
+        <option value="popular">Popularity</option>
+    </select>
+
+    <button type="submit">Search</button>
+</form>
+
+<p>{{ count }} matching movies</p>
+
+{% for m in movies %}
+<article>
+    <h2>
+        <a href="{% url 'movie_detail' m.slug %}">
+            {{ m.title }}
+        </a>
+    </h2>
+    <p>{{ m.description|truncatewords:30 }}</p>
+    <p>{{ m.average_rating|floatformat:1 }}/5</p>
+</article>
+{% empty %}
+<p>No movies found.</p>
+{% endfor %}
+
+{% if movies.has_other_pages %}
+<div class="pagination">
+    {% if movies.has_previous %}
+        <a href="?page={{ movies.previous_page_number }}">Previous</a>
+    {% endif %}
+
+    <span>Page {{ movies.number }} of {{ movies.paginator.num_pages }}</span>
+
+    {% if movies.has_next %}
+        <a href="?page={{ movies.next_page_number }}">Next</a>
+    {% endif %}
+</div>
+{% endif %}
+
+<a href="/admin/">Admin</a>
+
+{% endblock %}

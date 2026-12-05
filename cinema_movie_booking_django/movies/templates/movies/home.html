@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Cinema Booking{% endblock %}
+
+{% block content %}
+
+<style>
+    .home-container {
+        text-align: center;
+        padding: 80px 20px;
+        color: white;
+    }
+
+    .home-container h1 {
+        font-size: 42px;
+        margin-bottom: 20px;
+    }
+
+    .home-container p {
+        font-size: 18px;
+        color: #ccc;
+        margin-bottom: 30px;
+    }
+
+    .home-btn {
+        display: inline-block;
+        background: #e50914;
+        color: white;
+        padding: 14px 30px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 18px;
+    }
+
+    .home-btn:hover {
+        background: #b20710;
+    }
+</style>
+
+<div class="home-container">
+
+    <h1>Welcome to Cinema Booking 🎬</h1>
+
+    <p>
+        Discover amazing movies, explore shows
+        and book your favourite seats.
+    </p>
+
+    <a href="{% url 'discover' %}" class="home-btn">
+        Explore Movies
+    </a>
+
+</div>
+
+{% endblock %}
